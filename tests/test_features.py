@@ -1,4 +1,5 @@
 import pandas as pd
+
 from mlops_projet.data.load import load_bank_data
 from mlops_projet.features.build import build_features, build_target
 
@@ -33,16 +34,19 @@ def test_meme_calcul_entrainement_et_prediction():
 
     pd.testing.assert_frame_equal(entrainement, prediction)
 
+
 def test_a_un_credit():
-    df = pd.DataFrame({
-        "age": [25, 35, 45, 65],
-        "housing": ["yes", "yes", "no", "no"],
-        "loan": ["yes", "no", "yes", "no"],
-        "pdays": [-1, -1, -1, -1],
-        "balance": [100, 200, 300, 400],
-        "campaign": [1, 1, 1, 1],
-        "previous": [0, 0, 0, 0]
-    })
+    df = pd.DataFrame(
+        {
+            "age": [25, 35, 45, 65],
+            "housing": ["yes", "yes", "no", "no"],
+            "loan": ["yes", "no", "yes", "no"],
+            "pdays": [-1, -1, -1, -1],
+            "balance": [100, 200, 300, 400],
+            "campaign": [1, 1, 1, 1],
+            "previous": [0, 0, 0, 0],
+        }
+    )
 
     features = build_features(df)
 
