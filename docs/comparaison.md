@@ -153,3 +153,84 @@ Commande permettant de reproduire les 12 recherches :
             uv run python -m mlops_projet.models.tuning --model $m --scaler $s
         done
     done
+## 7. Suivi des expérimentations avec MLflow
+
+Les quatre modèles ont été entraînés avec StandardScaler.
+Chaque entraînement a été enregistré dans l'expérience
+`bank-marketing` avec MLflow.
+
+Pour chaque run, les informations suivantes sont conservées :
+
+- Le modèle et la méthode de normalisation.
+- Les meilleurs hyperparamètres.
+- Le seuil de décision optimal.
+- La graine aléatoire.
+- La PR AUC en validation croisée.
+- La PR AUC sur le test.
+- Le coût métier sur la validation et le test.
+- L'empreinte MD5 du fichier de données.
+- L'état du dépôt Git.
+- Le pipeline entraîné, sérialisé au format skops.
+
+### Résultats sur l'ensemble de validation
+
+| Modèle | Seuil optimal | PR AUC (CV) | Coût validation | Coût test |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 0.10 | 0.390 | 32 185 EUR | 31 330 EUR |
+| HistGradientBoosting | 0.10 | 0.428 | 28 395 EUR | 28 650 EUR |
+| Random Forest | 0.15 | 0.417 | 29 560 EUR | 29 810 EUR |
+| KNN | 0.10 | 0.332 | 32 620 EUR | 33 120 EUR |
+
+## 8. Choix du meilleur modèle
+
+### Question 1 — Quel modèle choisir et pourquoi ?
+
+Le modèle retenu est HistGradientBoosting (HGB),
+avec les hyperparamètres suivants :
+
+- Normalisation : StandardScaler.
+- learning_rate : 0.05.
+- max_depth : None.
+- Seuil de décision : 0.10.
+
+Ce modèle minimise le coût métier sur l'ensemble
+de validation, avec un coût de 28 395 euros.
+
+Par rapport à la régression logistique, il permet
+une économie de 3 790 euros, soit une réduction
+du coût de 11.78 %.
+
+Il présente également la meilleure PR AUC
+en validation croisée, avec un score de 0.428.
+
+### Question 2 — Pourquoi choisir sur cout_val et non cout_test ?
+
+L'ensemble de validation est réservé au choix
+du modèle et du seuil de décision.
+
+L'ensemble de test doit rester indépendant de
+ces décisions afin de fournir une estimation
+des performances sur des données non utilisées
+pour sélectionner le modèle.
+
+Choisir le modèle en fonction de cout_test
+introduirait un biais de sélection et pourrait
+conduire à une estimation trop optimiste
+des performances finales.
+
+## 9. Reproduire les expérimentations MLflow
+
+Depuis la racine du dépôt :
+
+    for m in logreg hgb rf knn; do
+        uv run python -m mlops_projet.models.train --model $m
+    done
+
+Pour consulter les résultats :
+
+    uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5001
+
+L'interface est accessible à l'adresse :
+
+http://127.0.0.1:5001
+
