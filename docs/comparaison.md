@@ -472,3 +472,26 @@ de nouvelles données.
 Une nouvelle optimisation peut toutefois être
 pertinente en cas de dérive importante ou de
 dégradation des performances.
+
+## TP4 — Partie 3 : Dérive et réentraînement
+
+- Découpage chronologique des données.
+- Simulation de l'arrivée de trois lots.
+- Détection de dérive avec le PSI.
+- Analyse du contrat de données.
+- Réentraînement des modèles.
+- Comparaison sur un ensemble d'évaluation indépendant.
+- Promotion automatique selon le coût métier.
+- Documentation et réponses aux six questions.
+
+## Résultats
+
+- Lot 1 : pas de dérive.
+- Lot 2 : pas de dérive.
+- Lot 3 : dérive détectée.
+- Ancien modèle : 43 100 EUR.
+- Nouveau modèle : 17 140 EUR.
+- Réduction du coût : 60.23 %.
+- Nouveau champion : version 5.
+
+Rattrapage individuel.
