@@ -299,3 +299,176 @@ les caractéristiques des données évoluent.
 
 Dans notre cas, HistGradientBoosting est le champion
 et Random Forest est le challenger.
+
+---
+
+# TP4 — Détection de dérive et réentraînement continu
+
+## 4. Simulation de nouvelles données
+
+Le dataset est découpé chronologiquement en quatre
+ensembles :
+
+| Ensemble | Nombre de clients |
+|---|---:|
+| Historique | 30 000 |
+| Lot 1 | 5 000 |
+| Lot 2 | 5 000 |
+| Lot 3 | 5 211 |
+| Total | 45 211 |
+
+## 5. Détection de dérive avec le PSI
+
+Le Population Stability Index (PSI) permet de mesurer
+les différences de distribution entre les données
+historiques et les nouvelles données.
+
+Le seuil de détection est fixé à 0.2.
+
+### Résultats expérimentaux
+
+| Lot | Age | Balance | Campaign | Verdict |
+|---|---:|---:|---:|---|
+| Lot 1 | 0.083 | 0.066 | 0.077 | Pas de dérive |
+| Lot 2 | 0.116 | 0.031 | 0.056 | Pas de dérive |
+| Lot 3 | 0.346 | 0.353 | 0.281 | Dérive |
+
+Les neuf valeurs obtenues correspondent exactement
+aux résultats de référence du sujet.
+
+Seul le troisième lot présente une dérive.
+
+## 6. Réentraînement et promotion
+
+L'ancien modèle est entraîné uniquement sur les
+30 000 clients historiques.
+
+Le nouveau modèle est entraîné sur :
+
+- Les 30 000 clients historiques.
+- Les 5 000 clients du lot 1.
+- Les 5 000 clients du lot 2.
+- Les 2 605 clients de la première partition du lot 3.
+
+Soit 42 605 clients au total.
+
+Les deux modèles sont évalués sur les mêmes
+2 606 clients restants du lot 3.
+
+Le seuil métier est fixé à 0.1.
+
+### Résultats expérimentaux
+
+| Indicateur | Valeur |
+|---|---:|
+| Coût de l'ancien modèle | 43 100 EUR |
+| Coût du nouveau modèle | 17 140 EUR |
+| Économie réalisée | 25 960 EUR |
+| Réduction du coût | 60.23 % |
+
+Le nouveau modèle est strictement moins coûteux.
+
+Il est enregistré dans MLflow sous la version 5
+et reçoit automatiquement l'alias champion.
+
+Le challenger reste Random Forest, version 4.
+
+Le réentraînement est déclenché manuellement après
+la détection de dérive dans cette expérimentation.
+
+## 7. Réponses aux questions du sujet
+
+### Q1. Pourquoi exclure la variable month du PSI ?
+
+La variable month représente une information
+temporelle et saisonnière.
+
+Les lots étant découpés chronologiquement, une forte
+variation de cette variable est naturellement
+attendue.
+
+Son inclusion pourrait provoquer des alertes de
+dérive liées uniquement à la saisonnalité.
+
+### Q2. Quelle règle du contrat refuse le lot 3 ?
+
+Dans notre implémentation du TP2, le lot 3 respecte
+le contrat de données.
+
+La variable campaign est autorisée à prendre
+des valeurs entières comprises entre 1 et 100.
+
+Les statistiques observées sur le lot 3 sont :
+
+- Nombre de clients : 5 211.
+- Minimum : 1.
+- Maximum : 16.
+- Moyenne : 1.855498.
+- Médiane : 1.
+
+La fonction validate_bank_data ne lève aucune erreur.
+
+Contrairement au résultat annoncé dans le sujet,
+notre contrat accepte donc ce lot.
+
+La règle exacte du contrat de référence responsable
+du refus n'est pas présente dans notre implémentation.
+
+Cette expérience montre qu'un jeu de données peut
+respecter un contrat tout en présentant une dérive
+statistique significative.
+
+### Q3. Pourquoi ne pas évaluer le nouveau modèle
+### sur l'intégralité du lot 3 ?
+
+Une partie du lot 3 est utilisée pour entraîner
+le nouveau modèle.
+
+L'évaluer sur ces mêmes données introduirait
+une fuite entre apprentissage et évaluation,
+avec un risque d'estimation trop optimiste.
+
+Une partition indépendante est donc réservée
+à l'évaluation commune des deux modèles.
+
+### Q4. Que compare-t-on lors de la détection
+### de dérive ?
+
+Nous comparons les distributions des variables
+age, balance et campaign du dernier lot reçu
+avec celles des données historiques.
+
+Une dérive est détectée lorsqu'au moins une
+variable présente un PSI supérieur à 0.2.
+
+### Q5. Quand le nouveau modèle devient-il champion ?
+
+Les deux modèles sont évalués sur les mêmes
+clients, absents de leurs ensembles d'entraînement.
+
+Le coût métier tient compte des appels effectués
+et des clients intéressés qui n'ont pas été appelés.
+
+Le nouveau modèle reçoit l'alias champion
+uniquement si son coût est strictement inférieur
+à celui de l'ancien modèle évalué.
+
+### Q6. Les hyperparamètres sont-ils identiques
+### à ceux du champion du TP3 ?
+
+Non. Le réentraînement utilise les hyperparamètres
+par défaut définis dans build_pipeline("hgb").
+
+Au TP3, GridSearchCV avait sélectionné notamment
+un learning_rate de 0.05 et un max_depth de None.
+
+Le réentraînement ne réutilise pas explicitement
+les hyperparamètres optimisés du TP3.
+
+Il n'est pas nécessaire de refaire systématiquement
+une recherche d'hyperparamètres à chaque arrivée
+de nouvelles données.
+
+Une nouvelle optimisation peut toutefois être
+pertinente en cas de dérive importante ou de
+dégradation des performances.

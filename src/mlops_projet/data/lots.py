@@ -23,9 +23,7 @@ def main() -> None:
     df.iloc[: BORNES[0]].to_parquet(HISTORIQUE)
 
     for k in range(3):
-        df.iloc[BORNES[k] : BORNES[k + 1]].to_parquet(
-            A_VENIR / f"lot_{k + 1}.parquet"
-        )
+        df.iloc[BORNES[k] : BORNES[k + 1]].to_parquet(A_VENIR / f"lot_{k + 1}.parquet")
 
     print(f"historique : {BORNES[0]} clients ; 3 lots dans {A_VENIR}/")
 
