@@ -234,3 +234,68 @@ L'interface est accessible à l'adresse :
 
 http://127.0.0.1:5001
 
+---
+
+# TP4 — Registre de modèles MLflow
+
+## 1. Inscription des modèles au registre
+
+Les quatre modèles ont été enregistrés dans le registre
+MLflow sous le nom `bank-marketing`.
+
+| Version | Modèle | Coût validation | Alias |
+|---|---|---:|---|
+| 1 | Logistic Regression | 32 185 EUR | - |
+| 2 | HistGradientBoosting | 28 395 EUR | champion |
+| 3 | KNN | 32 620 EUR | - |
+| 4 | Random Forest | 29 560 EUR | challenger |
+
+Les coûts de validation obtenus sont identiques à ceux
+du TP3, ce qui confirme leur reproductibilité.
+
+## 2. Sécurité et traçabilité
+
+L'option `--register` refuse l'inscription d'un modèle
+lorsque le dépôt Git contient des modifications non
+commitées.
+
+Ce comportement a été vérifié expérimentalement.
+
+Deux entraînements Random Forest ont échoué en raison
+d'un espace disque insuffisant. Après libération de
+l'espace nécessaire, l'inscription a réussi.
+
+Cela explique l'inversion des versions 3 et 4 par
+rapport aux résultats du sujet.
+
+Le script promote.py filtre les runs avec le statut
+FINISHED afin d'exclure les entraînements échoués.
+
+## 3. Réponses aux questions
+
+### Q1. Pourquoi l'API de la séance 5 chargera-t-elle
+### @champion et non la version 2 ?
+
+L'alias champion désigne le modèle actuellement retenu
+pour la production, indépendamment de son numéro
+de version.
+
+Lorsqu'un meilleur modèle est disponible, il suffit
+de déplacer cet alias vers sa nouvelle version.
+
+L'API peut ainsi utiliser le meilleur modèle sans
+modifier son code ni inscrire un numéro de version
+en dur.
+
+### Q2. Pourquoi le challenger doit-il être un autre
+### type de modèle ?
+
+Un modèle d'un autre type apporte une alternative
+reposant sur une approche d'apprentissage différente.
+
+Cette diversité permet de disposer d'une solution
+de secours susceptible de mieux se comporter lorsque
+les caractéristiques des données évoluent.
+
+Dans notre cas, HistGradientBoosting est le champion
+et Random Forest est le challenger.
