@@ -5,7 +5,6 @@ from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from mlops_projet.data.split import charger_et_decouper
 from mlops_projet.models.pipeline import MODELES, SCALERS, build_pipeline
 
-
 GRILLES = {
     "logreg": {
         "modele__C": [0.01, 0.1, 1.0],

@@ -59,15 +59,18 @@ def build_preprocessing(scaler: str = "standard") -> ColumnTransformer:
 
     plis = StratifiedKFold(5, shuffle=True, random_state=42)
 
-    return ColumnTransformer([
-        ("numeriques", SCALERS[scaler](), NUMERIQUES),
-        (
-            "categorielles",
-            OneHotEncoder(handle_unknown="ignore"),
-            CATEGORIELLES,
-        ),
-        ("taux_mois", TargetEncoder(cv=plis), TAUX_MOIS),
-    ], sparse_threshold=0)
+    return ColumnTransformer(
+        [
+            ("numeriques", SCALERS[scaler](), NUMERIQUES),
+            (
+                "categorielles",
+                OneHotEncoder(handle_unknown="ignore"),
+                CATEGORIELLES,
+            ),
+            ("taux_mois", TargetEncoder(cv=plis), TAUX_MOIS),
+        ],
+        sparse_threshold=0,
+    )
 
 
 def build_pipeline(
@@ -77,34 +80,33 @@ def build_pipeline(
 ) -> Pipeline:
 
     if model == "logreg":
-        classifier = LogisticRegression(
-            **({"max_iter": 1000} | params)
-        )
+        classifier = LogisticRegression(**({"max_iter": 1000} | params))
 
     elif model == "hgb":
-        classifier = HistGradientBoostingClassifier(
-            **({"random_state": 42} | params)
-        )
+        classifier = HistGradientBoostingClassifier(**({"random_state": 42} | params))
 
     elif model == "rf":
         classifier = RandomForestClassifier(
-            **({
-                "n_estimators": 200,
-                "min_samples_leaf": 5,
-                "random_state": 42,
-                "n_jobs": -1,
-            } | params)
+            **(
+                {
+                    "n_estimators": 200,
+                    "min_samples_leaf": 5,
+                    "random_state": 42,
+                    "n_jobs": -1,
+                }
+                | params
+            )
         )
 
     elif model == "knn":
-        classifier = KNeighborsClassifier(
-            **({"n_neighbors": 50} | params)
-        )
+        classifier = KNeighborsClassifier(**({"n_neighbors": 50} | params))
 
     else:
         raise ValueError(f"Modèle inconnu : {model}")
 
-    return Pipeline([
-        ("preparation", build_preprocessing(scaler)),
-        ("modele", classifier),
-    ])
+    return Pipeline(
+        [
+            ("preparation", build_preprocessing(scaler)),
+            ("modele", classifier),
+        ]
+    )

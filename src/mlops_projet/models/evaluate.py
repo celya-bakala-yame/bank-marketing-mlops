@@ -20,10 +20,7 @@ def cout_metier(
     appels = np.asarray(proba) >= seuil
     manques = (y == 1) & ~appels
 
-    return float(
-        cout_appel * appels.sum()
-        + cout_manque * manques.sum()
-    )
+    return float(cout_appel * appels.sum() + cout_manque * manques.sum())
 
 
 def meilleur_seuil(
@@ -33,9 +30,6 @@ def meilleur_seuil(
 ) -> tuple[float, float]:
     """Recherche le seuil minimisant le coût métier."""
 
-    resultats = [
-        (float(s), cout_metier(y_true, proba, s))
-        for s in seuils
-    ]
+    resultats = [(float(s), cout_metier(y_true, proba, s)) for s in seuils]
 
     return min(resultats, key=lambda x: x[1])
